@@ -47,6 +47,66 @@ If you previously installed `bkash-skill` or `bkash-pgw`, remove them; `bd-payme
 
 ## bd-payments
 
+### What it can do
+
+- **New integration** — add any supported gateway to an existing project in any language or
+  framework (Node/TS, Python, PHP/Laravel, Go, Java/Kotlin, .NET, Ruby, mobile backends, serverless).
+- **Add or switch gateways** — puts every gateway behind one payment interface, so adding Nagad or
+  SSLCommerz next to bKash (or replacing one) doesn't touch checkout code.
+- **Choose a gateway** — compares direct wallets vs aggregators, refund/recurring support and docs
+  availability, then recommends.
+- **Full payment lifecycle** — one-time payments, saved wallets/agreements, refunds, IPN/webhooks,
+  a reconciler for stuck payments, and the database tables and constraints for all of it.
+- **Debug an existing integration** — double charges, orders stuck in pending, callback/IPN
+  failures, token or signature errors.
+- **Security review and go-live prep** — walks the security checklist, sandbox test steps, and what
+  each gateway's validation/UAT will ask for.
+- **Quick questions** — "what does bKash error 2062 mean?", "how do I verify an SSLCommerz IPN?" —
+  answered from the references without starting the full workflow.
+
+### What it will not do
+
+- Write code before you approve a plan.
+- Mark an order paid from the redirect/callback alone — it always verifies server-side.
+- Put credentials, private keys or tokens in frontend or mobile code.
+- Invent API fields, endpoints or error codes — unknowns are flagged and confirmed with you.
+- Sign up for gateways or obtain credentials for you — you get those from the provider.
+
+### How a session goes
+
+1. **Explore** the codebase (read-only): stack, existing payment code, order flow, infrastructure.
+2. **Inspect** the data model: orders, payments, money types, constraints.
+3. **Plan — approval gate 1.** It asks only what it couldn't find, then shows the plan: files,
+   migrations, env vars, routes, security and failure handling, tests. It stops and waits.
+4. **Revise — approval gate 2.** You request changes until you approve. Changes that would put
+   money at risk get one clear warning and a safe alternative.
+5. **Implement** in a fixed order, run your tests/lint, walk the security checklist, and hand over
+   env vars, migration commands and sandbox test steps.
+
+### Example prompts
+
+```
+add bKash payment to this project
+add Nagad as a second gateway next to bKash
+which BD payment gateway should we use for subscriptions?
+add SSLCommerz with IPN and refunds
+our bKash payments sometimes stay pending, find out why
+review our payment code before go-live
+how do I verify an aamarPay payment server-side?
+```
+
+### Before you start
+
+- **Sandbox credentials** for the gateway(s) you want (each reference's onboarding section says
+  how to get them). The skill can build without them, but you can't test end to end.
+- **Partner-only docs** (Nagad guide PDF, Upay merchant PDF, DBBL docs): if you have them, give
+  them to Claude — your official docs override the skill's references.
+- **Which flows you need:** one-time payment, saved wallet, refunds, webhooks, subscriptions.
+- **Where the code should live:** the skill asks permission before creating a separate
+  `payments/` module.
+
+### Gateways
+
 Supported gateways, with the API version each reference was built against
 (snapshot **2026-12-05**; full details in [`bd-payments/VERSIONS.md`](bd-payments/VERSIONS.md)):
 
@@ -64,7 +124,7 @@ Supported gateways, with the API version each reference was built against
 | Rocket (DBBL) | No public API — use an aggregator | — | low |
 | TAP (Trust And Pay) | No public API — use an aggregator | — | low |
 
-Layout:
+### Layout
 
 ```
 bd-payments/
