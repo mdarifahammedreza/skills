@@ -1,5 +1,7 @@
 # bKash error codes — practical guide
 
+> **Official docs:** https://developer.bka.sh (developer portal; blocks automated fetch) · https://developer.bka.sh/v1.2.0-beta/reference (v1.2 API reference) · https://developer.bka.sh/docs/error-codes (error codes) · https://pgw-integration.bkash.com (Merchant Integration Portal) · https://merchantdemo.sandbox.bka.sh (sandbox demo)
+
 Full official list: https://developer.bka.sh/docs/error-codes. Meanings below are the commonly
 seen ones; verify any code you build user-facing logic around. Prefer showing bKash's own
 `statusMessage` / `errorMessage` (or `errorMessageBn`) to the user instead of hard-coding text.

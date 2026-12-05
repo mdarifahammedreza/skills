@@ -24,16 +24,16 @@ needs the user.
 - [ ] Token grant/refresh behind a distributed lock.
 
 ## Failure handling
-- [ ] 30 s timeout on every bKash call; transport errors distinguished from bKash errors.
+- [ ] 30 s timeout on every gateway call; transport errors distinguished from gateway error bodies.
 - [ ] Execute ambiguity → Query → PENDING_VERIFICATION + scheduled recheck (e.g. 30 s, 2 min, 15 min, 1 h), then manual review queue.
 - [ ] Reconciler for stuck attempts; runs with a lock so only one instance processes at a time.
 - [ ] Refund timeout → Refund Status before retry.
 - [ ] Graceful message to the user for failure/cancel; never a raw stack trace.
 
 ## Logging, audit, privacy
-- [ ] Every gateway request/response and state change stored (append-only) with masking: app_secret, password, username, Authorization, id_token, refresh_token → `****`; wallet numbers → last 4 digits.
+- [ ] Every gateway request/response and state change stored (append-only) with masking: all credentials (app_secret, store_passwd, private keys, signature keys, passwords), Authorization headers, tokens → `****`; wallet numbers → last 4 digits.
 - [ ] Correlation ID across initiate → callback → execute → events.
-- [ ] Logs retained per policy; bKash may ask for them during validation.
+- [ ] Logs retained per policy; gateways (e.g. bKash) may ask for them during validation.
 - [ ] Agreement IDs encrypted at rest if stored.
 
 ## Access control
@@ -43,15 +43,15 @@ needs the user.
 
 ## Observability
 - [ ] Metrics: initiations, success/fail/cancel rates, Execute latency, ambiguous count, pending-verification backlog, token grant count.
-- [ ] Alerts: spike in failures, auth errors (2001), pending backlog older than X, bKash 503s.
+- [ ] Alerts: spike in failures, gateway auth errors (e.g. bKash 2001), pending backlog older than X, gateway 5xx/503s.
 - [ ] Error tracking (Sentry etc.) with PII scrubbing.
 
 ## Reconciliation and finance
-- [ ] Daily reconciliation of PAID attempts vs bKash merchant portal / settlement report; mismatches flagged.
+- [ ] Daily reconciliation of PAID attempts vs each gateway's merchant portal / settlement report; mismatches flagged.
 - [ ] Ledger/accounting entries (if the system has a ledger) written once per PAID and per refund.
 - [ ] Gateway fees/charges captured if the business needs them.
 
 ## Testing
 - [ ] Unit tests with mocked HTTP: success, cancel, failure, insufficient balance, debit block, wrong PIN, Execute timeout → Query success / Query initiated, double callback, concurrent callbacks, token expiry, auth error retry, refund partial/full/timeout.
-- [ ] Sandbox end-to-end run with test wallets; request/response logs saved for bKash validation.
+- [ ] Sandbox end-to-end run with test wallets; request/response logs saved for gateway validation.
 - [ ] Load/concurrency test of the callback guard if traffic is significant.

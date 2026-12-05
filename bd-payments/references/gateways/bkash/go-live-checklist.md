@@ -1,5 +1,7 @@
 # bKash PGW onboarding, sandbox testing and go-live checklist
 
+> **Official docs:** https://developer.bka.sh (developer portal; blocks automated fetch) · https://developer.bka.sh/v1.2.0-beta/reference (v1.2 API reference) · https://developer.bka.sh/docs/error-codes (error codes) · https://pgw-integration.bkash.com (Merchant Integration Portal) · https://merchantdemo.sandbox.bka.sh (sandbox demo)
+
 ## Getting credentials
 
 - Need an active bKash merchant wallet, then apply for **PGW (Tokenized Checkout)** via the
@@ -38,4 +40,4 @@ Refund Transaction (+ Refund Status). 30-second timeout on all.
 
 ## Technical UAT
 
-bKash's technical UAT checks backend security; use `security-production.md` as the checklist.
+bKash's technical UAT checks backend security; use `../../security-production.md` as the checklist.

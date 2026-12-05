@@ -1,5 +1,9 @@
 # bKash Tokenized Checkout — v1.2.0-beta API reference
 
+> **Researched:** 2026-12-05 · **API version:** v1.2.0-beta (Tokenized Checkout) · **Docs last updated:** not shown (developer.bka.sh blocks automated fetch) · **Confidence:** medium
+>
+> **Official docs:** https://developer.bka.sh (developer portal; blocks automated fetch) · https://developer.bka.sh/v1.2.0-beta/reference (v1.2 API reference) · https://developer.bka.sh/docs/error-codes (error codes) · https://pgw-integration.bkash.com (Merchant Integration Portal) · https://merchantdemo.sandbox.bka.sh (sandbox demo)
+
 Compiled from public integrations of the bKash Tokenized API. Confirm exact fields against
 https://developer.bka.sh/v1.2.0-beta/reference when precision matters.
 

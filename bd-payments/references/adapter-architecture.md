@@ -1,6 +1,6 @@
 # Payment module architecture (adapter / ports & adapters)
 
-Goal: checkout code talks to one stable payment interface. bKash is one adapter behind it.
+Goal: checkout code talks to one stable payment interface. Each gateway (bKash, Nagad, SSLCommerz, ...) is one adapter behind it.
 Adding Nagad, SSLCommerz or Stripe later = a new adapter + config, no checkout changes.
 If the codebase already has a payment abstraction, implement *that* instead and adapt these
 ideas to it.
@@ -13,7 +13,7 @@ ideas to it.
 5. Payment service and state machine
 6. Idempotency design
 7. Data model
-8. bKash adapter internals
+8. Adapter internals (every gateway)
 9. Agreements, refunds, auth & capture, webhooks
 10. Switching or adding a gateway
 
@@ -32,12 +32,13 @@ payments/                         # separate module/package — create only with
   infrastructure/
     persistence/                  # repositories, migrations
     gateways/
-      bkash/
+      bkash/                      # one folder per gateway, same shape
         BkashConfig
-        BkashTokenManager
-        BkashHttpClient           # raw API calls, timeouts, logging/masking
-        BkashAdapter              # implements PaymentGateway, maps bKash ⇄ domain
+        BkashTokenManager         # only for token-based gateways
+        BkashHttpClient           # raw API calls, timeouts, signing, logging/masking
+        BkashAdapter              # implements PaymentGateway, maps gateway ⇄ domain
         BkashErrorMapper
+      nagad/ sslcommerz/ ...
       registry                    # gateway name → adapter
   interface/ (or http/)
     routes/controllers            # initiate, callback, webhook, refund (admin)
@@ -150,25 +151,25 @@ outbox (if not already present)
 
 Indexes: `(status, updated_at)` for the reconciler; `(order_id)`.
 
-## 8. bKash adapter internals
+## 8. Adapter internals (every gateway)
 
-- **BkashConfig**: base URL, version (`v1.2.0-beta`|`v2`), app key/secret, username/password, callback URL, timeout 30 s — all from env/secret manager, validated at startup.
-- **BkashTokenManager**: shared cache (Redis or DB row) storing id_token, refresh_token, expiries; distributed lock around grant/refresh; refresh ~10 min before expiry; on auth error code (2001 etc.) invalidate and retry the call once.
-- **BkashHttpClient**: sets headers, 30 s timeout, maps version → paths/field names (see api-v1.2.md vs api-v2.md), logs masked request/response into `payment_events`, distinguishes transport failure from bKash error body.
-- **BkashErrorMapper**: error code → domain outcome via `error-codes.md` categories; unknown codes → `UNKNOWN`.
-- **BkashAdapter**:
-  - `initiate`: Create (mode 0011 / v2 payment/create), return `bkashURL`, `paymentID`.
-  - `confirm`: Execute; validate `Completed` + amount + currency + invoice; ambiguous → `UNKNOWN`.
-  - `verify`: Query Payment → map `transactionStatus` (Completed→SUCCEEDED, Initiated→PENDING, Cancelled/Declined/Expired→FAILED/CANCELLED, other→UNKNOWN).
-  - `parseCallback`: read `paymentID` (fallback `paymentId`), `status` ∈ {success, failure, cancel}; reject others; cap length.
+Each adapter is split the same way; gateway specifics live in `references/gateways/<name>`.
+
+- **Config**: base URL, API version, credentials, callback/IPN URLs, timeout (30 s default) — from env/secret manager, validated at startup; sandbox and production can never be mixed.
+- **Auth/token manager** (if the gateway uses tokens): shared cache + distributed lock, refresh before expiry, invalidate and retry once on auth error.
+- **HTTP client**: headers/signing, timeout, version → paths/field names, masked request/response logged into `payment_events`, transport failure distinguished from gateway error body.
+- **Error mapper**: gateway code → domain outcome using that gateway's error table; unknown codes → `UNKNOWN`.
+- **Adapter**: implements the port; `confirm`/`verify` validate status + amount + currency + reference against the DB before returning `SUCCEEDED`; `parseCallback`/`parseWebhook` verify signatures/hashes where the gateway provides them and allow-list params.
+
+Gateway-specific internals: bKash → `gateways/bkash/adapter-notes.md`; others → the "Adapter mapping" section of `gateways/<name>.md`.
 
 ## 9. Other flows
 
-**Agreement (saved wallet)**: create agreement → redirect → callback → execute agreement → store agreementID (encrypted) in `saved_payment_methods`. Later payments use the agreement (v1.2 mode 0001). Provide "remove bKash wallet" which calls cancel agreement. Expose via capability `SAVED_WALLET`.
+**Agreement / tokenized saved wallet** (bKash example): create agreement → redirect → callback → execute agreement → store agreementID (encrypted) in `saved_payment_methods`. Later payments use the agreement (v1.2 mode 0001). Provide "remove bKash wallet" which calls cancel agreement. Expose via capability `SAVED_WALLET`.
 
 **Refunds**: admin/back-office only, authorised and audited. Check `amount ≤ paid − already refunded`; up to 10 partial refunds; typically within ~60 days; same refund not repeated within ~10 min; timeout → Refund Status.
 
-**Auth & Capture**: only if bKash enabled it for the merchant; adds `capture`/`void` to the port behind capability `AUTH_CAPTURE`.
+**Auth & Capture**: only if the gateway enabled it for the merchant; adds `capture`/`void` to the port behind capability `AUTH_CAPTURE`.
 
 **Webhook (SNS-style)**: verify signature (SigningCertURL must be https on an amazonaws.com host; verify per SignatureVersion), handle `SubscriptionConfirmation` by visiting `SubscribeURL`, dedupe, then trigger `verify()` for the matching attempt rather than trusting the payload blindly.
 
