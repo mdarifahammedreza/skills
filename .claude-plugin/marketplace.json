@@ -1,0 +1,25 @@
+{
+  "name": "reza-skills",
+  "owner": {
+    "name": "Md Arif Ahammed Reza"
+  },
+  "metadata": {
+    "description": "Agent skills by Md Arif Ahammed Reza",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "bd-payments",
+      "description": "Integrate Bangladeshi payment gateways (bKash, Nagad, SSLCommerz, aamarPay, ShurjoPay, PortPos, UddoktaPay, Paddle, Upay; Rocket/TAP via aggregators) behind one switchable payment adapter with financial-grade idempotency and security.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Md Arif Ahammed Reza"
+      },
+      "source": "./",
+      "strict": false,
+      "skills": ["./bd-payments"],
+      "category": "development",
+      "keywords": ["payments", "bangladesh", "bkash", "nagad", "sslcommerz", "payment-gateway"]
+    }
+  ]
+}

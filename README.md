@@ -1,6 +1,8 @@
 # Skills
 
-Claude Code skills, kept in git so they can be installed once and updated with `git pull`.
+Agent skills in the open `SKILL.md` format. They work in Claude Code (as a plugin
+marketplace), and in OpenAI Codex, Cursor and GitHub Copilot by placing the skill folder where
+each tool looks for skills.
 
 ## Skills in this repo
 
@@ -8,42 +10,82 @@ Claude Code skills, kept in git so they can be installed once and updated with `
 |---|---|
 | [`bd-payments`](bd-payments/) | Integrates Bangladeshi and BD-relevant payment gateways into any language or framework behind one switchable payment adapter, with idempotency and security rules for handling money. |
 
-## Install
+## Install — Claude Code (plugin marketplace, recommended)
 
-Clone once:
+Inside Claude Code:
 
-```bash
-git clone git@github.com:mdarifahammedreza/skills.git ~/skills-repo
+```
+/plugin marketplace add mdarifahammedreza/skills
+/plugin install bd-payments@reza-skills
 ```
 
-**All projects (global)** — symlink so `git pull` updates the skill:
+On Claude Code 2.1.275 or later this also works in one step:
 
-```bash
-mkdir -p ~/.claude/skills
-ln -s ~/skills-repo/bd-payments ~/.claude/skills/bd-payments
+```
+/plugin install bd-payments --marketplace mdarifahammedreza/skills
 ```
 
-**One project (shared with the team through that project's repo)** — copy it in:
+Update later with `/plugin marketplace update reza-skills` (or from the `/plugin` menu).
 
-```bash
-cd /path/to/your-project
-mkdir -p .claude/skills
-cp -r ~/skills-repo/bd-payments .claude/skills/
+**Whole team, automatically:** commit this to your project's `.claude/settings.json`; teammates
+are prompted to install it when they open the project.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "reza-skills": {
+      "source": { "source": "github", "repo": "mdarifahammedreza/skills" }
+    }
+  },
+  "enabledPlugins": {
+    "bd-payments@reza-skills": true
+  }
+}
 ```
 
-**Update:**
-
-```bash
-cd ~/skills-repo && git pull
-```
-
-(Copies made with `cp` must be copied again after pulling.)
-
-**Check:** start `claude` in a new session and run `/skills`; `bd-payments` should be listed.
-Or just ask, e.g. "add bKash payment to this project" — the skill explores the codebase first,
-then shows a plan and waits for approval before writing code.
+**Check:** run `/skills` in a new session; `bd-payments` should be listed. Or just ask, e.g.
+"add bKash payment to this project" — the skill explores the codebase first, then shows a plan
+and waits for approval before writing code.
 
 If you previously installed `bkash-skill` or `bkash-pgw`, remove them; `bd-payments` replaces both.
+Don't install it both as a plugin and as a copied/symlinked skill — pick one.
+
+## Install — Codex, Cursor, GitHub Copilot (and Claude Code without plugins)
+
+Clone once, then symlink the skill folder into each tool's skills directory, so `git pull`
+updates every tool at once:
+
+```bash
+git clone https://github.com/mdarifahammedreza/skills.git ~/skills-repo
+```
+
+| Tool | Personal (all projects) | Per project (commit to the repo) |
+|---|---|---|
+| OpenAI Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` (also reads `~/.claude/skills/`) | `.cursor/skills/` or `.agents/skills/` |
+| GitHub Copilot (VS Code, CLI) | `~/.copilot/skills/` | `.github/skills/` |
+| Claude Code (without the plugin) | `~/.claude/skills/` | `.claude/skills/` |
+
+Example — Codex and Cursor share `~/.agents/skills`, Copilot gets its own:
+
+```bash
+mkdir -p ~/.agents/skills ~/.copilot/skills
+ln -s ~/skills-repo/bd-payments ~/.agents/skills/bd-payments
+ln -s ~/skills-repo/bd-payments ~/.copilot/skills/bd-payments
+```
+
+Per project, copy instead of symlinking so teammates get the files through the project repo:
+
+```bash
+mkdir -p .agents/skills && cp -r ~/skills-repo/bd-payments .agents/skills/
+```
+
+**Update:** `cd ~/skills-repo && git pull` (copies made with `cp` must be copied again).
+
+Paths are from each tool's docs as of 2026-12; if a tool doesn't pick the skill up, check its
+current skills documentation. Each tool asks for approval differently, but the skill's
+workflow (explore → plan → wait for approval → implement) is plain instructions and works the
+same everywhere.
 
 ## bd-payments
 
