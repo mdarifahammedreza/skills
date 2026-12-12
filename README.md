@@ -50,6 +50,19 @@ and waits for approval before writing code.
 If you previously installed `bkash-skill` or `bkash-pgw`, remove them; `bd-payments` replaces both.
 Don't install it both as a plugin and as a copied/symlinked skill — pick one.
 
+## Install — any agent, one command (skills CLI)
+
+The [`skills`](https://skills.sh) CLI installs into Claude Code, Codex, Cursor, Gemini CLI,
+GitHub Copilot, OpenCode and many more agents it detects on your machine:
+
+```bash
+npx skills add mdarifahammedreza/skills --skill bd-payments -g
+```
+
+`-g` installs it for all your projects; leave it out to install into the current project only.
+If you already installed the Claude Code plugin, untick Claude Code in the agent list so the
+skill isn't loaded twice. Update later with `npx skills update`.
+
 ## Install — Codex, Cursor, GitHub Copilot (and Claude Code without plugins)
 
 Clone once, then symlink the skill folder into each tool's skills directory, so `git pull`
@@ -192,3 +205,14 @@ bd-payments/
 The references summarise public documentation and SDKs as of the research date. Payment APIs
 change — confirm details against the official docs and your onboarding material before going
 live.
+
+## What this plugin runs and sends
+
+`bd-payments` is instructions and reference documents only (Markdown). It ships no scripts,
+hooks, MCP servers or binaries, collects no data and sends nothing anywhere. Code it writes
+into your project runs only after you approve the plan, and talks only to the payment
+gateways you choose.
+
+## License
+
+[MIT](LICENSE) © Md Arif Ahammed Reza

@@ -1,0 +1,13 @@
+{
+  "name": "bd-payments",
+  "description": "Integrate Bangladeshi payment gateways (bKash, Nagad, SSLCommerz, aamarPay, ShurjoPay, PortPos, UddoktaPay, Paddle, Upay; Rocket/TAP via aggregators) behind one switchable payment adapter with financial-grade idempotency and security.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Md Arif Ahammed Reza"
+  },
+  "homepage": "https://github.com/mdarifahammedreza/skills",
+  "repository": "https://github.com/mdarifahammedreza/skills",
+  "license": "MIT",
+  "keywords": ["payments", "bangladesh", "bkash", "nagad", "sslcommerz", "payment-gateway"],
+  "skills": ["./bd-payments"]
+}
